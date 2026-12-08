@@ -4,14 +4,14 @@ from typing import Any
 
 import boto3
 from botocore.exceptions import BotoCoreError, ClientError
-from fastapi import FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException
 
 app = FastAPI(title="FastAPI SQS Webhook")
 sqs = boto3.client("sqs")
 
 
 @app.post("/messages", status_code=202)
-def send_message(payload: Any) -> dict[str, str]:
+def send_message(payload: Any = Body(...)) -> dict[str, str]:
     """Send the incoming JSON payload to the configured SQS queue."""
     queue_url = os.getenv("SQS_QUEUE_URL")
     if not queue_url:
